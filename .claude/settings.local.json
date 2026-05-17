@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -Command ' *)",
+      "Bash(powershell -ExecutionPolicy Bypass -File replace_names.ps1)",
+      "Bash(powershell -ExecutionPolicy Bypass -File rename_dirs.ps1)",
+      "Bash(powershell -ExecutionPolicy Bypass -Command ' *)",
+      "Bash(powershell -ExecutionPolicy Bypass -File rename_dirs2.ps1)",
+      "Bash(python rename_dirs.py)",
+      "Bash(python rename_files.py)"
+    ]
+  }
+}

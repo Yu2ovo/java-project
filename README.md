@@ -456,22 +456,10 @@ services:
 4. 推送到分支 (`git push origin feature/AmazingFeature`)
 5. 提交 Pull Request
 
-## 📄 开源协议
 
-本项目采用 [Apache License 2.0](LICENSE) 开源协议。
 
-## 📮 联系方式
 
-- 项目地址：https://github.com/yourusername/cloud-classroom
-- 问题反馈：https://github.com/yourusername/cloud-classroom/issues
 
-## 🙏 致谢
-
-感谢所有为本项目做出贡献的开发者。
-
----
-
-<div align="center">
 
 **如果这个项目对你有帮助，请给一个 ⭐️ Star 支持一下！**
 

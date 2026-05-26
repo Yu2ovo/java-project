@@ -1,468 +1,429 @@
-# 云课堂微服务系统
+# 云学堂在线教育平台
 
-<div align="center">
-
-[![Java](https://img.shields.io/badge/Java-1.8-orange.svg)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.3.7-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-Hoxton.SR9-blue.svg)](https://spring.io/projects/spring-cloud)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-
-一个基于 Spring Cloud 微服务架构的在线教育平台，提供课程管理、在线学习、媒体处理、订单支付等完整功能。
-
-[功能特性](#功能特性) • [技术架构](#技术架构) • [快速开始](#快速开始) • [系统架构](#系统架构) • [模块说明](#模块说明)
-
-</div>
+> 面向在线教育业务场景的后端微服务项目，覆盖课程管理、媒资管理、课程搜索、订单支付、选课学习、认证授权等核心流程。  
+> 项目重点展示微服务拆分、服务间调用、异步消息解耦、对象存储、全文检索、任务调度和统一认证授权等后端工程能力。
 
 ---
 
-## 📋 项目简介
+## 1. 项目概览
 
-云课堂微服务系统是一个企业级在线教育平台，采用前后端分离架构，后端基于 Spring Cloud 微服务体系构建。系统涵盖了在线教育平台的核心业务场景，包括课程发布、视频点播、在线学习、订单支付、内容搜索等功能模块。
+云学堂在线教育平台是一个面向在线课程发布与学习场景的后端微服务系统，主要支持课程从后台编辑、审核发布、前台搜索、用户选课、订单支付到开通学习资格的完整业务链路。
 
-## ✨ 功能特性
+系统采用 Spring Cloud 微服务架构进行服务拆分，通过网关统一入口、注册中心统一服务治理，并结合 RabbitMQ、Elasticsearch、MinIO、XXL-JOB 等中间件实现异步解耦、课程检索、文件存储和任务调度。
 
-### 核心功能
-- **课程管理**：课程信息管理、课程分类、教学计划、课程发布与审核
-- **内容管理**：富文本编辑、课程详情页静态化、课程预览
-- **媒体处理**：视频上传、视频转码、分布式文件存储（MinIO）
-- **在线学习**：视频播放、学习进度跟踪、课程评价
-- **订单支付**：课程购买、订单管理、支付集成
-- **搜索服务**：基于 Elasticsearch 的全文检索、课程搜索
-- **用户认证**：OAuth2.0 统一认证、JWT Token、权限控制
-- **系统管理**：数据字典、用户管理、角色权限
+### 在线展示
 
-### 技术亮点
-- 微服务架构设计，服务独立部署、弹性伸缩
-- 分布式事务处理（消息队列 + 本地消息表）
-- Redis 缓存优化，提升系统性能
-- 分布式任务调度（XXL-Job）
-- 服务熔断降级（Hystrix/Sentinel）
-- API 网关统一鉴权与路由
-- Docker 容器化部署支持
+- **源码仓库**：https://github.com/Yu2ovo/java-project
+- **项目 Demo**：https://yu2ovo.github.io/cloudclass-demo/
 
-## 🏗️ 技术架构
+---
 
-### 后端技术栈
+## 2. 技术栈
 
-| 技术 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 2.3.7.RELEASE | 基础框架 |
-| Spring Cloud | Hoxton.SR9 | 微服务框架 |
-| Spring Cloud Alibaba | 2.2.6.RELEASE | 微服务组件 |
-| Nacos | 2.x | 服务注册与配置中心 |
-| Spring Cloud Gateway | 2.x | API 网关 |
-| Spring Security OAuth2 | 2.x | 认证授权 |
-| MyBatis Plus | 3.4.1 | ORM 框架 |
-| MySQL | 8.0 | 关系型数据库 |
-| Redis | 6.x | 缓存中间件 |
-| Elasticsearch | 7.12.1 | 搜索引擎 |
-| RabbitMQ | 3.x | 消息队列 |
-| MinIO | 8.4.3 | 分布式文件存储 |
-| XXL-Job | 2.3.1 | 分布式任务调度 |
-| Swagger | 1.9.0 | API 文档 |
-| Lombok | 1.18.8 | 代码简化工具 |
-| FastJSON | 1.2.83 | JSON 处理 |
+| 分类             | 技术                                          |
+| ---------------- | --------------------------------------------- |
+| 后端框架         | Spring Boot、Spring Cloud Alibaba、Spring MVC |
+| 服务治理         | Nacos、Gateway、OpenFeign                     |
+| 数据访问         | MyBatis-Plus、MySQL                           |
+| 缓存与分布式能力 | Redis、Redisson                               |
+| 消息队列         | RabbitMQ                                      |
+| 搜索引擎         | Elasticsearch                                 |
+| 文件存储         | MinIO                                         |
+| 任务调度         | XXL-JOB                                       |
+| 认证授权         | Spring Security、OAuth2、JWT                  |
+| 工程工具         | Maven、Git、Docker                            |
 
-### 前端技术栈
-- Vue.js 3.x
-- Element Plus
-- Axios
-- Vue Router
-- Vuex
+---
 
-## 🎯 系统架构
+## 3. 系统模块
 
-### 微服务架构图
+| 模块         | 说明                                                         |
+| ------------ | ------------------------------------------------------------ |
+| 网关服务     | 系统统一访问入口，负责路由转发、白名单配置和基础鉴权拦截     |
+| 认证服务     | 负责用户登录认证、JWT 令牌签发、用户权限加载                 |
+| 内容服务     | 负责课程基础信息、课程计划、课程发布、课程上下架等业务       |
+| 媒资服务     | 负责图片、视频等媒资文件管理，支持大文件分片上传和 MinIO 存储 |
+| 搜索服务     | 负责课程索引写入、课程关键词检索、多条件筛选和聚合统计       |
+| 订单服务     | 负责课程订单创建、支付记录生成、支付结果处理                 |
+| 学习服务     | 负责用户选课、课程表维护、学习资格判断                       |
+| 消息服务组件 | 提供本地消息表能力，用于处理跨服务状态同步和最终一致性       |
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         前端应用层                            │
-│              (管理端 + 学习端 + 教师端)                        │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    API Gateway (网关层)                       │
-│              统一鉴权、路由转发、限流熔断                       │
-└─────────────────────────────────────────────────────────────┘
-                              │
-        ┌─────────────────────┼─────────────────────┐
-        │                     │                     │
-        ▼                     ▼                     ▼
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  内容服务     │    │  媒体服务     │    │  学习服务     │
-│ (Content)    │    │  (Media)     │    │ (Learning)   │
-└──────────────┘    └──────────────┘    └──────────────┘
-        │                     │                     │
-        ▼                     ▼                     ▼
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  订单服务     │    │  搜索服务     │    │  认证服务     │
-│  (Orders)    │    │  (Search)    │    │   (Auth)     │
-└──────────────┘    └──────────────┘    └──────────────┘
-        │                     │                     │
-        └─────────────────────┼─────────────────────┘
-                              │
-        ┌─────────────────────┼─────────────────────┐
-        │                     │                     │
-        ▼                     ▼                     ▼
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│    Nacos     │    │   RabbitMQ   │    │     Redis    │
-│ 注册/配置中心 │    │   消息队列    │    │     缓存      │
-└──────────────┘    └──────────────┘    └──────────────┘
+---
+
+## 4. 系统架构
+
+```text
+用户 / 前端页面
+     |
+     v
+Spring Cloud Gateway
+     |
+     |----------------------|
+     |                      |
+认证服务                  业务服务集群
+OAuth2 + JWT              |
+                           |-- 内容服务：课程管理、课程发布
+                           |-- 媒资服务：文件上传、视频转码
+                           |-- 搜索服务：Elasticsearch 课程搜索
+                           |-- 订单服务：下单、支付、支付结果通知
+                           |-- 学习服务：选课、课程表、学习资格
+
+中间件：
+Nacos / MySQL / Redis / RabbitMQ / Elasticsearch / MinIO / XXL-JOB
 ```
 
-### 业务流程
+---
 
-**课程发布流程**
-```
-课程编辑 → 课程审核 → 媒体审核 → 课程发布 → 索引同步 → 页面静态化 → CDN分发
-```
+## 5. 核心业务流程
 
-**学习流程**
-```
-用户登录 → 课程选择 → 订单支付 → 获取凭证 → 视频播放 → 学习记录
-```
+### 5.1 课程发布流程
 
-## 📦 模块说明
+课程后台编辑数据与前台展示数据分离。教师或运营人员维护课程基础信息、营销信息、课程计划后，系统将课程相关数据聚合生成课程发布记录，并用于前台课程详情展示和搜索索引构建。
 
-```
-cloudclass-plus-project
-├── cloudclass-plus-parent          # 父工程，统一依赖管理
-├── cloudclass-plus-base             # 基础模块，公共类和工具
-├── cloudclass-plus-gateway          # API 网关服务
-├── cloudclass-plus-auth             # 认证授权服务
-├── cloudclass-plus-checkcode        # 验证码服务
-├── cloudclass-plus-content          # 内容管理服务
-│   ├── cloudclass-plus-content-model    # 数据模型
-│   ├── cloudclass-plus-content-service  # 业务逻辑
-│   └── cloudclass-plus-content-api      # 接口层
-├── cloudclass-plus-media            # 媒体管理服务
-│   ├── cloudclass-plus-media-model
-│   ├── cloudclass-plus-media-service
-│   └── cloudclass-plus-media-api
-├── cloudclass-plus-learning         # 学习中心服务
-│   ├── cloudclass-plus-learning-model
-│   ├── cloudclass-plus-learning-service
-│   └── cloudclass-plus-learning-api
-├── cloudclass-plus-orders           # 订单支付服务
-│   ├── cloudclass-plus-orders-model
-│   ├── cloudclass-plus-orders-service
-│   └── cloudclass-plus-orders-api
-├── cloudclass-plus-search           # 搜索服务
-├── cloudclass-plus-system           # 系统管理服务
-├── cloudclass-plus-message-sdk      # 消息 SDK
-└── cloudclass-plus-generator        # 代码生成器
+```text
+编辑课程信息
+  ↓
+维护课程计划、营销信息、媒资信息
+  ↓
+提交审核 / 发布
+  ↓
+生成 CoursePublish 发布记录
+  ↓
+同步课程索引到 Elasticsearch
+  ↓
+前台可搜索、可查看课程详情
 ```
 
-### 核心服务说明
+**作用：**
 
-| 服务名称 | 端口 | 说明 |
-|---------|------|------|
-| cloudclass-plus-gateway | 63010 | API 网关，统一入口 |
-| cloudclass-plus-auth | 63070 | 认证服务，OAuth2.0 |
-| cloudclass-plus-content-api | 63040 | 内容管理服务 |
-| cloudclass-plus-media-api | 63050 | 媒体管理服务 |
-| cloudclass-plus-learning-api | 63030 | 学习中心服务 |
-| cloudclass-plus-orders-api | 63060 | 订单支付服务 |
-| cloudclass-plus-search | 63080 | 搜索服务 |
-| cloudclass-plus-system-api | 63110 | 系统管理服务 |
+- 将后台编辑数据与前台展示数据隔离，降低编辑操作对前台展示的影响。
+- 为课程搜索、课程详情页和学习流程提供统一的发布数据来源。
 
-## 🚀 快速开始
+---
 
-### 环境要求
+### 5.2 课程搜索流程
 
-- JDK 1.8+
-- Maven 3.6+
-- MySQL 8.0+
-- Redis 6.0+
-- Nacos 2.0+
-- RabbitMQ 3.8+
-- Elasticsearch 7.12+
-- MinIO 8.4+
-- XXL-Job 2.3+
+课程发布后，系统将课程发布信息转换为课程索引对象，并写入 Elasticsearch。用户搜索课程时，后端基于关键词、分类、难度、价格等条件构建组合查询，同时通过聚合统计返回筛选项。
 
-### 基础环境搭建
-
-#### 1. 安装 Nacos
-```bash
-# 下载 Nacos
-wget https://github.com/alibaba/nacos/releases/download/2.0.3/nacos-server-2.0.3.tar.gz
-
-# 解压并启动
-tar -zxvf nacos-server-2.0.3.tar.gz
-cd nacos/bin
-sh startup.sh -m standalone
-
-# 访问控制台: http://localhost:8848/nacos
-# 默认账号密码: nacos/nacos
+```text
+课程发布数据 CoursePublish
+  ↓
+转换为 CourseIndex
+  ↓
+写入 Elasticsearch
+  ↓
+用户输入关键词 / 选择筛选条件
+  ↓
+构建 BoolQuery
+  ↓
+分页查询课程列表
+  ↓
+聚合返回分类、难度等筛选项
 ```
 
-#### 2. 安装 MySQL
-```bash
-# 创建数据库
-CREATE DATABASE cloudclass_content DEFAULT CHARACTER SET utf8mb4;
-CREATE DATABASE cloudclass_media DEFAULT CHARACTER SET utf8mb4;
-CREATE DATABASE cloudclass_users DEFAULT CHARACTER SET utf8mb4;
-CREATE DATABASE cloudclass_learning DEFAULT CHARACTER SET utf8mb4;
-CREATE DATABASE cloudclass_orders DEFAULT CHARACTER SET utf8mb4;
-CREATE DATABASE cloudclass_system DEFAULT CHARACTER SET utf8mb4;
+**作用：**
 
-# 导入 SQL 脚本（脚本文件需要根据实际项目提供）
+- 支持课程名称、课程描述等字段的全文检索。
+- 支持分类、难度、价格等多条件组合筛选。
+- 降低复杂模糊查询对 MySQL 的压力，提升课程检索体验。
+
+---
+
+### 5.3 视频分片上传与断点续传流程
+
+针对课程视频文件体积较大、网络中断后重复上传成本高的问题，媒资服务基于文件 MD5 实现完整文件秒传校验、分片存在性校验、分片上传和服务端合并。
+
+```text
+前端计算文件 MD5
+  ↓
+调用 checkfile 校验完整文件是否存在
+  ↓
+不存在则切分文件分片
+  ↓
+上传前调用 checkchunk 校验分片是否存在
+  ↓
+只上传缺失分片
+  ↓
+所有分片上传完成
+  ↓
+MinIO 服务端合并分片
+  ↓
+校验合并文件完整性
+  ↓
+保存媒资元信息到 MySQL
 ```
 
-#### 3. 安装 Redis
-```bash
-# 启动 Redis
-redis-server
+**作用：**
 
-# 或使用 Docker
-docker run -d --name redis -p 6379:6379 redis:6.2
+- 支持大文件断点续传，避免失败后重复上传完整视频。
+- 支持相同文件秒传，提高上传体验。
+- 使用 MinIO 存储文件内容，MySQL 保存文件元信息，实现文件内容与业务数据解耦。
+
+---
+
+### 5.4 视频转码任务调度流程
+
+视频上传后需要进行格式处理和转码。系统使用 XXL-JOB 进行任务调度，并通过分片广播策略让不同执行器处理不同媒资文件。
+
+```text
+视频上传完成
+  ↓
+生成待处理媒资任务
+  ↓
+XXL-JOB 调度转码任务
+  ↓
+执行器根据分片参数查询任务
+  ↓
+执行视频转码
+  ↓
+更新媒资处理状态
 ```
 
-#### 4. 安装 RabbitMQ
-```bash
-# 使用 Docker 安装
-docker run -d --name rabbitmq \
-  -p 5672:5672 -p 15672:15672 \
-  rabbitmq:3.8-management
+**作用：**
 
-# 访问管理界面: http://localhost:15672
-# 默认账号密码: guest/guest
+- 将视频转码从同步上传流程中拆出，避免上传接口长时间阻塞。
+- 利用分片广播分散任务处理压力，降低单节点任务堆积风险。
+
+---
+
+### 5.5 选课、下单、支付、学习资格开通流程
+
+系统根据课程类型区分免费课和收费课。免费课选课成功后直接加入课程表；收费课先生成待支付选课记录，支付成功后通过消息通知学习服务开通学习资格。
+
+```text
+用户选择课程
+  ↓
+学习服务查询课程发布信息
+  ↓
+判断课程类型
+  ↓
+免费课：生成选课成功记录，加入课程表
+  ↓
+收费课：生成待支付选课记录
+  ↓
+订单服务根据选课记录生成订单和支付记录
+  ↓
+支付成功后更新订单状态和支付记录
+  ↓
+发送 RabbitMQ 支付结果消息
+  ↓
+学习服务消费消息
+  ↓
+选课状态改为成功，加入用户课程表
 ```
 
-#### 5. 安装 Elasticsearch
-```bash
-# 使用 Docker 安装
-docker run -d --name elasticsearch \
-  -p 9200:9200 -p 9300:9300 \
-  -e "discovery.type=single-node" \
-  elasticsearch:7.12.1
+**作用：**
+
+- 免费课和收费课采用不同流程，避免未支付用户提前获得学习资格。
+- 订单服务与学习服务通过 RabbitMQ 解耦，降低服务间强依赖。
+- 学习服务消费支付结果消息后独立维护课程表，保证业务边界清晰。
+
+---
+
+### 5.6 支付消息可靠性与最终一致性
+
+支付成功后，订单服务需要通知学习服务开通课程。为避免“订单状态已更新但消息发送失败”的问题，系统使用本地消息表记录待发送消息，并结合任务调度进行补偿处理。
+
+```text
+支付成功
+  ↓
+更新订单状态和支付记录
+  ↓
+写入本地消息表
+  ↓
+发送 RabbitMQ 消息
+  ↓
+发送成功后标记消息完成
+  ↓
+学习服务消费消息
+  ↓
+幂等判断后开通学习资格
 ```
 
-#### 6. 安装 MinIO
-```bash
-# 使用 Docker 安装
-docker run -d --name minio \
-  -p 9000:9000 -p 9001:9001 \
-  -e "MINIO_ROOT_USER=admin" \
-  -e "MINIO_ROOT_PASSWORD=admin123456" \
-  minio/minio server /data --console-address ":9001"
+**作用：**
 
-# 访问控制台: http://localhost:9001
+- 保证订单状态更新与支付结果通知之间的最终一致性。
+- 消费端根据选课状态和课程表记录进行幂等判断，避免重复消息导致重复加课。
+
+---
+
+### 5.7 认证授权流程
+
+系统基于 Spring Security + OAuth2 + JWT 实现统一认证授权。用户登录时，认证服务加载用户信息和权限标识，并将权限写入 JWT。业务服务通过 `@PreAuthorize` 对接口进行方法级权限控制。
+
+```text
+用户登录
+  ↓
+认证服务校验账号密码
+  ↓
+查询用户角色和权限
+  ↓
+封装 authorities
+  ↓
+生成 JWT
+  ↓
+前端携带 Token 访问业务接口
+  ↓
+网关 / 资源服务校验 Token
+  ↓
+业务接口通过 @PreAuthorize 判断权限
 ```
 
-### 项目启动
+**作用：**
 
-#### 1. 克隆项目
-```bash
-git clone https://github.com/yourusername/cloud-classroom.git
-cd cloud-classroom
+- 实现微服务场景下的统一登录认证。
+- JWT 令牌可携带用户身份和权限信息，减少服务端 Session 维护成本。
+- 方法级权限控制降低接口越权访问风险。
+
+---
+
+## 6. 项目亮点
+
+### 6.1 Elasticsearch 课程搜索
+
+在课程名称、描述、分类、难度、价格等多条件检索场景下，使用 Elasticsearch 构建课程搜索能力，支持关键词检索、条件过滤、分页查询和聚合筛选。
+
+**解决问题：**
+
+- MySQL 模糊查询在课程数据量增长后不适合承载复杂全文检索。
+- 用户搜索课程时需要同时支持关键词和多个筛选条件。
+
+**实现方式：**
+
+- 课程发布后同步构建课程索引。
+- 使用 `BoolQuery` 组合关键词查询和过滤条件。
+- 使用聚合查询返回分类、难度等筛选项。
+
+---
+
+### 6.2 MinIO 大文件分片上传
+
+在课程视频上传场景下，使用 MinIO 存储视频文件，结合文件 MD5 实现秒传、分片校验、分片上传和服务端合并。
+
+**解决问题：**
+
+- 视频文件体积较大，上传失败后重新上传成本高。
+- 数据库不适合直接存储大文件内容。
+
+**实现方式：**
+
+- 使用文件 MD5 作为文件唯一标识。
+- 上传前校验完整文件是否存在。
+- 每个分片上传前校验分片是否存在。
+- 只上传缺失分片，最后由服务端合并完整文件。
+
+---
+
+### 6.3 RabbitMQ 支付结果通知
+
+在订单支付成功后，使用 RabbitMQ 将支付结果异步通知学习服务，由学习服务负责开通课程学习资格。
+
+**解决问题：**
+
+- 订单服务和学习服务如果通过同步调用强耦合，一方异常会影响整体流程。
+- 支付成功后跨服务更新状态需要保证最终一致性。
+
+**实现方式：**
+
+- 订单服务支付成功后发送支付结果消息。
+- 学习服务监听支付通知队列。
+- 消费消息后根据选课记录更新状态并加入课程表。
+- 消费端进行幂等校验，避免重复消息导致重复处理。
+
+---
+
+### 6.4 本地消息表保证最终一致性
+
+支付成功后，订单状态更新和消息发送需要保持一致。系统通过本地消息表记录待发送消息，配合任务调度进行补偿。
+
+**解决问题：**
+
+- 防止订单状态已更新但 MQ 消息发送失败。
+- 防止支付成功但学习服务未开通学习资格。
+
+**实现方式：**
+
+- 订单状态更新和消息入库放在同一事务中。
+- 消息发送成功后标记完成。
+- 未完成消息可通过定时任务重新发送。
+
+---
+
+### 6.5 OAuth2 + JWT 统一认证授权
+
+系统使用 Spring Security + OAuth2 + JWT 进行统一认证授权，并通过 `authorities` 和 `@PreAuthorize` 实现接口级权限判断。
+
+**解决问题：**
+
+- 微服务下登录态共享困难。
+- 不同业务接口需要细粒度权限控制。
+- 需要降低未授权访问和越权访问风险。
+
+**实现方式：**
+
+- 登录时查询用户角色和权限。
+- 将权限标识封装到 JWT。
+- 业务接口通过 `@PreAuthorize("hasAuthority('权限标识')")` 判断访问权限。
+
+---
+
+## 7. 个人工作总结
+
+在本项目中，我主要负责和参与了以下工作：
+
+- 负责课程发布、课程搜索、媒资上传、订单支付、选课学习等核心业务流程的后端实现。
+- 基于 Elasticsearch 实现课程全文检索和多条件筛选。
+- 基于 MinIO 实现课程视频文件存储和大文件断点续传。
+- 基于 XXL-JOB 实现视频转码任务调度。
+- 基于 RabbitMQ 实现支付结果异步通知，降低订单服务和学习服务耦合。
+- 基于本地消息表处理跨服务状态同步的最终一致性问题。
+- 基于 Spring Security + OAuth2 + JWT 实现统一认证授权和接口级权限控制。
+- 梳理核心业务流程并补充在线 Demo，便于项目展示和面试复盘。
+
+---
+
+## 8. 项目收获
+
+通过该项目，我系统性实践了 Java 后端开发中常见的业务建模、微服务拆分、中间件集成和工程化设计能力，重点加深了对以下内容的理解：
+
+- 微服务架构下各服务的职责边界划分。
+- OpenFeign、RabbitMQ 在同步调用和异步解耦场景下的使用差异。
+- Elasticsearch 在课程搜索场景下的建模与查询方式。
+- MinIO 在大文件上传和对象存储场景下的应用。
+- 本地消息表在分布式最终一致性中的作用。
+- Spring Security、OAuth2、JWT 在认证授权场景下的协作流程。
+- 如何从业务问题出发选择合适的技术方案，而不是单纯堆叠技术栈。
+
+---
+
+## 9. 本地启动说明
+
+项目依赖多个中间件，启动前需要准备：
+
+- JDK 8+
+- Maven
+- MySQL
+- Redis
+- RabbitMQ
+- Elasticsearch
+- MinIO
+- Nacos
+- XXL-JOB
+
+建议启动顺序：
+
+```text
+1. 启动 MySQL、Redis、RabbitMQ、Elasticsearch、MinIO
+2. 启动 Nacos 注册中心
+3. 启动 XXL-JOB 调度中心
+4. 启动认证服务、网关服务
+5. 启动内容服务、媒资服务、搜索服务、订单服务、学习服务
+6. 通过网关访问业务接口
 ```
 
-#### 2. 修改配置
-在 Nacos 配置中心添加各服务的配置文件，或修改各服务的 `bootstrap.yml` 配置文件：
-- 数据库连接信息
-- Redis 连接信息
-- RabbitMQ 连接信息
-- MinIO 连接信息
-- Nacos 服务地址
+---
 
-#### 3. 编译打包
-```bash
-# 编译整个项目
-mvn clean install -DskipTests
+## 10. 项目展示入口
 
-# 或编译单个模块
-cd cloudclass-plus-content
-mvn clean package -DskipTests
-```
-
-#### 4. 启动服务
-
-**方式一：IDE 启动**
-按以下顺序启动各服务的 Application 主类：
-1. GatewayApplication (网关)
-2. AuthApplication (认证)
-3. ContentApiApplication (内容)
-4. MediaApiApplication (媒体)
-5. LearningApiApplication (学习)
-6. OrdersApiApplication (订单)
-7. SearchApplication (搜索)
-8. SystemApiApplication (系统)
-
-**方式二：命令行启动**
-```bash
-# 启动网关
-cd cloudclass-plus-gateway
-java -jar target/cloudclass-plus-gateway-0.0.1-SNAPSHOT.jar
-
-# 启动其他服务...
-```
-
-**方式三：Docker 启动**
-```bash
-# 构建镜像
-mvn clean package docker:build
-
-# 启动容器
-docker-compose up -d
-```
-
-#### 5. 验证服务
-访问 Nacos 控制台查看服务注册情况：http://localhost:8848/nacos
-
-访问 API 文档：http://localhost:63010/swagger-ui.html
-
-## 📖 API 文档
-
-启动服务后，可通过以下地址访问各服务的 Swagger API 文档：
-
-- 网关聚合文档：http://localhost:63010/swagger-ui.html
-- 内容服务：http://localhost:63040/swagger-ui.html
-- 媒体服务：http://localhost:63050/swagger-ui.html
-- 学习服务：http://localhost:63030/swagger-ui.html
-- 订单服务：http://localhost:63060/swagger-ui.html
-
-## 🔧 配置说明
-
-### Nacos 配置中心
-
-在 Nacos 中需要配置以下命名空间和配置文件：
-
-**命名空间**
-- dev402：开发环境
-- test：测试环境
-- prod：生产环境
-
-**公共配置（cloudclass-plus-common）**
-- `swagger-dev.yaml`：Swagger 配置
-- `logging-dev.yaml`：日志配置
-- `redis-dev.yaml`：Redis 配置
-- `feign-dev.yaml`：Feign 配置
-
-**服务配置（cloudclass-plus-project）**
-- `content-api-dev.yaml`：内容服务配置
-- `media-api-dev.yaml`：媒体服务配置
-- `learning-api-dev.yaml`：学习服务配置
-- `orders-api-dev.yaml`：订单服务配置
-
-### 数据库配置示例
-
-```yaml
-spring:
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/cloudclass_content?serverTimezone=UTC&useUnicode=true&useSSL=false
-    username: root
-    password: your_password
-```
-
-### Redis 配置示例
-
-```yaml
-spring:
-  redis:
-    host: localhost
-    port: 6379
-    password: 
-    database: 0
-    timeout: 5000
-    lettuce:
-      pool:
-        max-active: 8
-        max-idle: 8
-        min-idle: 0
-```
-
-## 🐳 Docker 部署
-
-### 构建镜像
-
-项目已集成 Docker Maven 插件，可直接构建镜像：
-
-```bash
-# 修改 pom.xml 中的镜像仓库地址
-# <imageName>your-registry:5000/${project.artifactId}:${project.version}</imageName>
-
-# 构建并推送镜像
-mvn clean package docker:build docker:push
-```
-
-### Docker Compose 部署
-
-```yaml
-version: '3'
-services:
-  gateway:
-    image: cloudclass-plus-gateway:0.0.1-SNAPSHOT
-    ports:
-      - "63010:63010"
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod
-      - NACOS_SERVER_ADDR=nacos:8848
-    depends_on:
-      - nacos
-      
-  content-api:
-    image: cloudclass-plus-content-api:0.0.1-SNAPSHOT
-    ports:
-      - "63040:63040"
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod
-      - NACOS_SERVER_ADDR=nacos:8848
-    depends_on:
-      - nacos
-      - mysql
-      - redis
-      
-  # 其他服务配置...
-```
-
-## 📊 性能优化
-
-### 缓存策略
-- 课程信息缓存（Redis）
-- 热点数据缓存
-- 多级缓存架构（本地缓存 + Redis）
-
-### 数据库优化
-- 读写分离
-- 分库分表
-- 索引优化
-- SQL 优化
-
-### 服务优化
-- 服务熔断降级
-- 限流保护
-- 异步处理
-- 消息队列削峰
-
-## 🔐 安全说明
-
-- 使用 OAuth2.0 + JWT 实现统一认证
-- 网关层统一鉴权
-- 敏感信息加密存储
-- SQL 注入防护
-- XSS 攻击防护
-- CSRF 防护
-
-## 🤝 贡献指南
-
-欢迎提交 Issue 和 Pull Request 来改进项目。
-
-1. Fork 本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 提交 Pull Request
-
-
-
-
-
-
-**如果这个项目对你有帮助，请给一个 ⭐️ Star 支持一下！**
-
-Made with ❤️ by Cloud Classroom Team
-
-</div>
+- **源码仓库**：https://github.com/Yu2ovo/java-project
+- **在线 Demo**：https://yu2ovo.github.io/cloudclass-demo/
